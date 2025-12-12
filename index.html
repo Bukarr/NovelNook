@@ -1,0 +1,3386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovelNook - Read & Track</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <!-- Add these lines to the <head> section of your existing HTML file -->
+
+<!-- Manifest -->
+<link rel="manifest" href="/manifest.json" />
+
+<!-- Theme Color -->
+<meta name="theme-color" content="#6c5ce7" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+<!-- Apple Touch Icons -->
+<link rel="apple-touch-icon" href="/icon-192x192.png" />
+<link rel="apple-touch-startup-image" href="/splash-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+
+<!-- Microsoft Tiles -->
+<meta name="msapplication-TileColor" content="#6c5ce7" />
+<meta name="msapplication-TileImage" content="/icon-144x144.png" />
+<meta name="msapplication-config" content="/browserconfig.xml" />
+
+<!-- PWA Meta Tags -->
+<meta name="application-name" content="NovelNook" />
+<meta name="apple-mobile-web-app-title" content="NovelNook" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="format-detection" content="telephone=no" />
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://novelnook.app/" />
+<meta property="og:title" content="NovelNook - Read Real Books" />
+<meta property="og:description" content="Advanced novel reader with tracking, analytics, and gamification" />
+<meta property="og:image" content="https://novelnook.app/icon-512x512.png" />
+
+<!-- Twitter -->
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:url" content="https://novelnook.app/" />
+<meta property="twitter:title" content="NovelNook - Read Real Books" />
+<meta property="twitter:description" content="Advanced novel reader with tracking, analytics, and gamification" />
+<meta property="twitter:image" content="https://novelnook.app/icon-512x512.png" />
+    <!-- Chart.js for Stats Dashboard -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --primary-dark: #5a4bd1;
+            --secondary-color: #a29bfe;
+            --accent-color: #00cec9;
+            --success-color: #00b894;
+            --warning-color: #fdcb6e;
+            --danger-color: #e17055;
+            --light-bg: #f8f9fa;
+            --light-card: #ffffff;
+            --dark-bg: #121212;
+            --dark-card: #1e1e1e;
+            --darker-card: #2d2d2d;
+            --text-light: #333333;
+            --text-muted: #666666;
+            --text-dark: #f8f9fa;
+            --text-muted-dark: #aaaaaa;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --shadow-dark: 0 4px 12px rgba(0, 0, 0, 0.3);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-light);
+            transition: var(--transition);
+            padding-bottom: 80px;
+            min-height: 100vh;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body.dark-mode {
+            background-color: var(--dark-bg);
+            color: var(--text-dark);
+        }
+
+        /* Fixed Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--light-card);
+            box-shadow: 0 -2px 20px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            padding: 10px 0 5px;
+            transition: var(--transition);
+            backdrop-filter: blur(20px);
+            background-color: rgba(255, 255, 255, 0.98);
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+            height: 65px;
+        }
+
+        body.dark-mode .bottom-nav {
+            background-color: rgba(30, 30, 30, 0.98);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 -2px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-container {
+            max-width: 100%;
+            padding: 0 10px;
+        }
+
+        .nav-row {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 0;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            border-radius: 16px;
+            transition: var(--transition);
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--text-muted);
+            min-width: 70px;
+            flex: 1;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(108, 92, 231, 0.05);
+        }
+
+        body.dark-mode .nav-item:hover {
+            background-color: rgba(108, 92, 231, 0.1);
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+            background-color: rgba(108, 92, 231, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .nav-item.active .nav-icon {
+            transform: scale(1.15);
+        }
+
+        .nav-icon {
+            font-size: 1.3rem;
+            margin-bottom: 3px;
+            transition: var(--transition);
+        }
+
+        .nav-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            min-height: calc(100vh - 65px);
+            padding-bottom: 20px;
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 15px 12px;
+            background-color: var(--light-bg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+        }
+
+        body.dark-mode .app-header {
+            background-color: var(--dark-bg);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .app-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+        }
+
+        .app-title i {
+            font-size: 1.4rem;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1.2rem;
+        }
+
+        .header-btn:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            color: var(--primary-color);
+        }
+
+        body.dark-mode .header-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Streak Display */
+        .streak-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 15px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 12px;
+            margin: 10px 15px 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .streak-count {
+            font-size: 2rem;
+            font-weight: 700;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .streak-info {
+            flex: 1;
+        }
+
+        .streak-label {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .streak-days {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .streak-fire {
+            color: var(--warning-color);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Achievements */
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+            padding: 0 15px;
+            margin-bottom: 20px;
+        }
+
+        .achievement-card {
+            background-color: var(--light-card);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        body.dark-mode .achievement-card {
+            background-color: var(--dark-card);
+        }
+
+        .achievement-card.unlocked {
+            border-color: var(--success-color);
+            transform: translateY(-5px);
+        }
+
+        .achievement-card.locked {
+            opacity: 0.6;
+            filter: grayscale(1);
+        }
+
+        .achievement-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+
+        .achievement-card.unlocked .achievement-icon {
+            color: var(--success-color);
+        }
+
+        .achievement-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .achievement-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        body.dark-mode .achievement-desc {
+            color: var(--text-muted-dark);
+        }
+
+        /* Quote Battles */
+        .quote-battle {
+            background-color: var(--light-card);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 0 15px 20px;
+            box-shadow: var(--shadow);
+        }
+
+        body.dark-mode .quote-battle {
+            background-color: var(--dark-card);
+        }
+
+        .quote-text {
+            font-style: italic;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            color: var(--text-light);
+        }
+
+        body.dark-mode .quote-text {
+            color: var(--text-dark);
+        }
+
+        .quote-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .vote-btn {
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: none;
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .vote-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(108, 92, 231, 0.3);
+        }
+
+        .vote-count {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        /* Stats Dashboard */
+        .stats-dashboard {
+            padding: 0 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background-color: var(--light-card);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        body.dark-mode .stat-card {
+            background-color: var(--dark-card);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        body.dark-mode .stat-label {
+            color: var(--text-muted-dark);
+        }
+
+        .chart-container {
+            background-color: var(--light-card);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        body.dark-mode .chart-container {
+            background-color: var(--dark-card);
+        }
+
+        /* Character Relationship Map */
+        .character-map {
+            background-color: var(--light-card);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 0 15px 20px;
+            box-shadow: var(--shadow);
+            min-height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.dark-mode .character-map {
+            background-color: var(--dark-card);
+        }
+
+        .character-node {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            z-index: 2;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .character-node:hover {
+            transform: scale(1.1);
+            z-index: 3;
+        }
+
+        .character-line {
+            position: absolute;
+            background-color: var(--primary-color);
+            height: 2px;
+            transform-origin: 0 0;
+            z-index: 1;
+            opacity: 0.6;
+        }
+
+        .character-tooltip {
+            position: absolute;
+            background-color: var(--light-card);
+            color: var(--text-light);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            box-shadow: var(--shadow);
+            z-index: 10;
+            pointer-events: none;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            max-width: 200px;
+        }
+
+        body.dark-mode .character-tooltip {
+            background-color: var(--dark-card);
+            color: var(--text-dark);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Reading Speed Analytics */
+        .speed-analytics {
+            background-color: var(--light-card);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 0 15px 20px;
+            box-shadow: var(--shadow);
+        }
+
+        body.dark-mode .speed-analytics {
+            background-color: var(--dark-card);
+        }
+
+        .speed-metrics {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .speed-metric {
+            text-align: center;
+            flex: 1;
+        }
+
+        .speed-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .speed-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        body.dark-mode .speed-label {
+            color: var(--text-muted-dark);
+        }
+
+        .progress-comparison {
+            height: 20px;
+            background-color: rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        body.dark-mode .progress-comparison {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        /* Thematic Analysis */
+        .thematic-analysis {
+            background-color: var(--light-card);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 0 15px 20px;
+            box-shadow: var(--shadow);
+        }
+
+        body.dark-mode .thematic-analysis {
+            background-color: var(--dark-card);
+        }
+
+        .theme-tag {
+            display: inline-block;
+            background-color: rgba(108, 92, 231, 0.1);
+            color: var(--primary-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin: 5px;
+            transition: var(--transition);
+        }
+
+        .theme-tag:hover {
+            background-color: rgba(108, 92, 231, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Memory Quizzes */
+        .quiz-container {
+            background-color: var(--light-card);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 0 15px 20px;
+            box-shadow: var(--shadow);
+        }
+
+        body.dark-mode .quiz-container {
+            background-color: var(--dark-card);
+        }
+
+        .quiz-question {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        body.dark-mode .quiz-question {
+            color: var(--text-dark);
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-option {
+            padding: 12px 15px;
+            background-color: rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        body.dark-mode .quiz-option {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .quiz-option:hover {
+            background-color: rgba(108, 92, 231, 0.1);
+            transform: translateX(5px);
+        }
+
+        .quiz-option.correct {
+            background-color: rgba(0, 184, 148, 0.2);
+            border-color: var(--success-color);
+        }
+
+        .quiz-option.wrong {
+            background-color: rgba(225, 112, 85, 0.2);
+            border-color: var(--danger-color);
+        }
+
+        /* Search Section */
+        .search-section {
+            padding: 0 15px;
+        }
+
+        .search-container {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .search-input-group {
+            position: relative;
+        }
+
+        .search-input {
+            border-radius: 25px;
+            padding: 14px 50px 14px 20px;
+            border: 2px solid rgba(108, 92, 231, 0.2);
+            background-color: var(--light-card);
+            font-size: 1rem;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            width: 100%;
+        }
+
+        body.dark-mode .search-input {
+            background-color: var(--dark-card);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-dark);
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.15);
+            outline: none;
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            border: none;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: var(--transition);
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(108, 92, 231, 0.3);
+        }
+
+        .search-btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        /* Results Grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .book-card {
+            background-color: var(--light-card);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            cursor: pointer;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body.dark-mode .book-card {
+            background-color: var(--dark-card);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .book-cover-container {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .book-cover {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .book-card:hover .book-cover {
+            transform: scale(1.05);
+        }
+
+        .book-info {
+            padding: 12px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            color: var(--text-light);
+            flex: 1;
+        }
+
+        body.dark-mode .book-title {
+            color: var(--text-dark);
+        }
+
+        .book-author {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        body.dark-mode .book-author {
+            color: var(--text-muted-dark);
+        }
+
+        .book-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: none;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .read-btn {
+            background-color: var(--primary-color);
+            color: white;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .read-btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .save-btn {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 5px 10px;
+            margin-left: 8px;
+        }
+
+        body.dark-mode .save-btn {
+            color: var(--text-muted-dark);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .save-btn.saved {
+            color: var(--primary-color);
+            background-color: rgba(108, 92, 231, 0.1);
+            border-color: transparent;
+        }
+
+        body.dark-mode .save-btn.saved {
+            background-color: rgba(108, 92, 231, 0.2);
+        }
+
+        .save-btn:hover {
+            background-color: rgba(108, 92, 231, 0.1);
+            color: var(--primary-color);
+        }
+
+        /* Library Section */
+        .library-section {
+            padding: 0 15px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 20px 0 15px;
+            color: var(--text-light);
+        }
+
+        body.dark-mode .section-title {
+            color: var(--text-dark);
+        }
+
+        .library-empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        body.dark-mode .library-empty {
+            color: var(--text-muted-dark);
+        }
+
+        .library-empty i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+            color: var(--secondary-color);
+            opacity: 0.5;
+        }
+
+        /* Reading Section */
+        .reading-section {
+            padding: 0 15px;
+        }
+
+        .reading-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding-top: 15px;
+            position: sticky;
+            top: 0;
+            background-color: var(--light-bg);
+            z-index: 10;
+            transition: var(--transition);
+        }
+
+        body.dark-mode .reading-header {
+            background-color: var(--dark-bg);
+        }
+
+        .reading-info {
+            flex: 1;
+            min-width: 0;
+            margin-right: 15px;
+        }
+
+        .reading-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-light);
+        }
+
+        body.dark-mode .reading-title {
+            color: var(--text-dark);
+        }
+
+        .reading-author {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        body.dark-mode .reading-author {
+            color: var(--text-muted-dark);
+        }
+
+        .reading-progress-container {
+            background-color: var(--light-card);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        body.dark-mode .reading-progress-container {
+            background-color: var(--dark-card);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .progress-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 8px;
+            background-color: rgba(108, 92, 231, 0.05);
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        body.dark-mode .stat-item {
+            background-color: rgba(108, 92, 231, 0.1);
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 2px;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        body.dark-mode .stat-label {
+            color: var(--text-muted-dark);
+        }
+
+        .progress-bar-container {
+            height: 6px;
+            background-color: rgba(0, 0, 0, 0.05);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        body.dark-mode .progress-bar-container {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .reading-content-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .reading-content {
+            line-height: 1.8;
+            font-size: 1.1rem;
+            padding: 20px;
+            background-color: var(--light-card);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            max-height: 50vh;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        body.dark-mode .reading-content {
+            background-color: var(--dark-card);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .reading-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .reading-content::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 3px;
+        }
+
+        body.dark-mode .reading-content::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .reading-content::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 3px;
+        }
+
+        .chapter-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            text-align: center;
+        }
+
+        .chapter-content {
+            text-align: justify;
+        }
+
+        .chapter-content p {
+            margin-bottom: 1.2em;
+            line-height: 1.8;
+        }
+
+        .reading-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .action-btn-large {
+            padding: 12px 20px;
+            border-radius: 25px;
+            border: none;
+            font-weight: 600;
+            transition: var(--transition);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+        .back-btn {
+            background-color: rgba(0, 0, 0, 0.05);
+            color: var(--text-light);
+        }
+
+        body.dark-mode .back-btn {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-dark);
+        }
+
+        .back-btn:hover {
+            background-color: rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        body.dark-mode .back-btn:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .bookmark-btn {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 8px rgba(108, 92, 231, 0.3);
+        }
+
+        .bookmark-btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(108, 92, 231, 0.4);
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(108, 92, 231, 0.1);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: var(--light-card);
+            color: var(--text-light);
+            padding: 12px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 3000;
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            max-width: 90%;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        body.dark-mode .toast {
+            background-color: var(--dark-card);
+            color: var(--text-dark);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        body.dark-mode .empty-state {
+            color: var(--text-muted-dark);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+            color: #ccc;
+        }
+
+        /* Responsive Design */
+        @media (min-width: 768px) {
+            .bottom-nav {
+                max-width: 400px;
+                left: 50%;
+                transform: translateX(-50%);
+                border-radius: 20px 20px 0 0;
+                bottom: 20px;
+                padding: 12px 0 8px;
+                height: 70px;
+            }
+            
+            .nav-item {
+                min-width: 80px;
+            }
+            
+            .nav-icon {
+                font-size: 1.4rem;
+            }
+            
+            .nav-label {
+                font-size: 0.75rem;
+            }
+            
+            .results-grid {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+                gap: 20px;
+            }
+            
+            .book-cover-container {
+                height: 200px;
+            }
+            
+            .search-section,
+            .library-section,
+            .reading-section {
+                padding: 0 20px;
+            }
+            
+            .reading-content {
+                max-height: 60vh;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .achievements-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .results-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            
+            .book-cover-container {
+                height: 160px;
+            }
+            
+            .book-title {
+                font-size: 0.85rem;
+            }
+            
+            .progress-stats {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+            
+            .stat-item {
+                padding: 6px;
+            }
+            
+            .stat-value {
+                font-size: 1.1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Very small screens */
+        @media (max-width: 360px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .book-cover-container {
+                height: 200px;
+            }
+            
+            .nav-label {
+                font-size: 0.65rem;
+            }
+            
+            .nav-item {
+                padding: 6px 8px;
+                min-width: 60px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="app-header">
+            <h1 class="app-title">
+                <i class="bi bi-book"></i> NovelNook
+            </h1>
+            <div class="header-controls">
+                <button class="header-btn" id="darkModeToggle" title="Toggle Dark Mode">
+                    <i class="bi bi-moon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Search Section -->
+        <section id="search-section" class="section search-section active">
+            <div class="streak-display" id="streakDisplay">
+                <div class="streak-count" id="streakCount">0</div>
+                <div class="streak-info">
+                    <div class="streak-label">Reading Streak</div>
+                    <div class="streak-days" id="streakDays">0 days in a row</div>
+                </div>
+                <i class="bi bi-fire streak-fire" id="streakFire"></i>
+            </div>
+
+            <div class="search-container">
+                <div class="search-input-group">
+                    <input type="text" class="form-control search-input" id="searchInput" 
+                           placeholder="Search for novels, authors, or subjects...">
+                    <button class="search-btn" id="searchButton">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="loading-spinner" id="searchLoading">
+                <div class="spinner"></div>
+                <p>Searching for novels...</p>
+            </div>
+            
+            <div class="quote-battle" id="quoteBattle">
+                <div class="quote-text" id="quoteText">"It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife."</div>
+                <div class="quote-actions">
+                    <button class="vote-btn" id="loveQuote">
+                        <i class="bi bi-heart"></i> Love this!
+                    </button>
+                    <button class="vote-btn" id="shareQuote">
+                        <i class="bi bi-share"></i> Share
+                    </button>
+                </div>
+                <div class="vote-count" id="voteCount">124 readers loved this quote</div>
+            </div>
+            
+            <div class="results-grid" id="searchResults">
+                <!-- Search results will be dynamically inserted here -->
+            </div>
+            
+            <div class="empty-state" id="searchEmpty">
+                <i class="bi bi-search"></i>
+                <h4>Search for novels</h4>
+                <p>Try searching for "Pride and Prejudice", "Sherlock Holmes", or "Dracula"</p>
+            </div>
+        </section>
+
+        <!-- Library Section -->
+        <section id="library-section" class="section library-section">
+            <h2 class="section-title">My Library</h2>
+            
+            <div class="library-empty" id="libraryEmpty">
+                <i class="bi bi-bookmarks"></i>
+                <h4>Your library is empty</h4>
+                <p>Save novels while reading to see them here</p>
+            </div>
+            
+            <div id="libraryBooks">
+                <!-- Saved books will be dynamically inserted here -->
+            </div>
+        </section>
+
+        <!-- Reading Section -->
+        <section id="reading-section" class="section reading-section">
+            <div class="reading-header">
+                <div class="reading-info">
+                    <h2 class="reading-title" id="readingTitle">Select a novel to start reading</h2>
+                    <p class="reading-author" id="readingAuthor"></p>
+                </div>
+                <button class="header-btn" id="closeReading" title="Close">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            
+            <div class="reading-progress-container">
+                <div class="progress-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="progressPercent">0%</div>
+                        <div class="stat-label">Progress</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="readingTime">0 min</div>
+                        <div class="stat-label">Est. Time</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="wordCount">0</div>
+                        <div class="stat-label">Words</div>
+                    </div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <div class="loading-spinner" id="readingLoading">
+                <div class="spinner"></div>
+                <p>Loading novel content...</p>
+            </div>
+            
+            <div class="character-map" id="characterMap">
+                <!-- Character relationship map will be inserted here -->
+            </div>
+            
+            <div class="thematic-analysis" id="thematicAnalysis">
+                <h4 style="margin-bottom: 15px;">Themes in this chapter:</h4>
+                <div id="themeTags">
+                    <!-- Theme tags will be inserted here -->
+                </div>
+            </div>
+            
+            <div class="speed-analytics" id="speedAnalytics">
+                <h4 style="margin-bottom: 15px;">Reading Speed Analytics</h4>
+                <div class="speed-metrics">
+                    <div class="speed-metric">
+                        <div class="speed-value" id="currentSpeed">250</div>
+                        <div class="speed-label">WPM Now</div>
+                    </div>
+                    <div class="speed-metric">
+                        <div class="speed-value" id="avgSpeed">250</div>
+                        <div class="speed-label">Avg WPM</div>
+                    </div>
+                    <div class="speed-metric">
+                        <div class="speed-value" id="speedChange">0%</div>
+                        <div class="speed-label">Change</div>
+                    </div>
+                </div>
+                <div class="progress-comparison">
+                    <div class="progress-fill" id="speedProgress" style="width: 50%"></div>
+                </div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); text-align: center;">
+                    Compared to average reader (250 WPM)
+                </div>
+            </div>
+            
+            <div class="quiz-container" id="quizContainer">
+                <h4 style="margin-bottom: 15px;">Memory Quiz</h4>
+                <div class="quiz-question" id="quizQuestion">What was the name of Elizabeth's sister who married Mr. Collins?</div>
+                <div class="quiz-options" id="quizOptions">
+                    <!-- Quiz options will be inserted here -->
+                </div>
+            </div>
+            
+            <div class="reading-content-container">
+                <div class="reading-content" id="readingContent">
+                    <div class="empty-state">
+                        <i class="bi bi-book"></i>
+                        <h4>No book selected</h4>
+                        <p>Select a novel from search or your library to start reading</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="reading-actions">
+                <button class="action-btn-large back-btn" id="backToLibrary">
+                    <i class="bi bi-arrow-left"></i> Library
+                </button>
+                <button class="action-btn-large bookmark-btn" id="saveBookmark">
+                    <i class="bi bi-bookmark"></i> Bookmark
+                </button>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section id="stats-section" class="section stats-dashboard">
+            <h2 class="section-title">Reading Dashboard</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalBooks">0</div>
+                    <div class="stat-label">Books Read</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalHours">0</div>
+                    <div class="stat-label">Hours Read</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalWords">0</div>
+                    <div class="stat-label">Words Read</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="readingLevel">1</div>
+                    <div class="stat-label">Reader Level</div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="readingChart"></canvas>
+            </div>
+            
+            <h2 class="section-title">Achievements</h2>
+            
+            <div class="achievements-grid" id="achievementsGrid">
+                <!-- Achievements will be inserted here -->
+            </div>
+        </section>
+    </div>
+
+    <!-- Fixed Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="nav-container">
+            <div class="nav-row">
+                <div class="nav-item active" data-section="search-section">
+                    <i class="bi bi-search nav-icon"></i>
+                    <span class="nav-label">Search</span>
+                </div>
+                <div class="nav-item" data-section="library-section">
+                    <i class="bi bi-bookmarks nav-icon"></i>
+                    <span class="nav-label">Library</span>
+                </div>
+                <div class="nav-item" data-section="stats-section">
+                    <i class="bi bi-bar-chart nav-icon"></i>
+                    <span class="nav-label">Stats</span>
+                </div>
+                <div class="nav-item" data-section="reading-section">
+                    <i class="bi bi-book nav-icon"></i>
+                    <span class="nav-label">Reading</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ==================== CONFIGURATION ====================
+        const CONFIG = {
+            GUTENDEX_API: 'https://gutendex.com/books',
+            WORDS_PER_MINUTE: 250,
+            
+            DEFAULT_BOOKS: [
+                { id: '1342', title: 'Pride and Prejudice', author: 'Jane Austen' },
+                { id: '84', title: 'Frankenstein', author: 'Mary Shelley' },
+                { id: '11', title: 'Alice\'s Adventures in Wonderland', author: 'Lewis Carroll' },
+                { id: '1661', title: 'The Adventures of Sherlock Holmes', author: 'Arthur Conan Doyle' },
+                { id: '345', title: 'Dracula', author: 'Bram Stoker' },
+                { id: '98', title: 'A Tale of Two Cities', author: 'Charles Dickens' }
+            ],
+            
+            // Achievement system
+            ACHIEVEMENTS: [
+                { id: 'first_book', title: 'First Steps', desc: 'Read your first book', icon: 'bi-flag', threshold: 1 },
+                { id: 'bookworm', title: 'Bookworm', desc: 'Read 5 books', icon: 'bi-book', threshold: 5 },
+                { id: 'marathon', title: 'Reading Marathon', desc: '7-day reading streak', icon: 'bi-lightning', threshold: 7 },
+                { id: 'speed_demon', title: 'Speed Demon', desc: 'Read at 300 WPM', icon: 'bi-speedometer2', threshold: 300 },
+                { id: 'explorer', title: 'Genre Explorer', desc: 'Read 3 different genres', icon: 'bi-compass', threshold: 3 },
+                { id: 'night_owl', title: 'Night Owl', desc: 'Read past midnight', icon: 'bi-moon', threshold: 1 },
+                { id: 'quote_master', title: 'Quote Master', desc: 'Save 10 bookmarks', icon: 'bi-chat-quote', threshold: 10 },
+                { id: 'perfectionist', title: 'Perfectionist', desc: 'Complete a book 100%', icon: 'bi-trophy', threshold: 100 }
+            ],
+            
+            // Themes for analysis
+            THEMES: {
+                'love': { color: '#e17055', icon: 'bi-heart' },
+                'death': { color: '#636e72', icon: 'bi-skull' },
+                'power': { color: '#fdcb6e', icon: 'bi-lightning' },
+                'justice': { color: '#74b9ff', icon: 'bi-scale' },
+                'freedom': { color: '#00cec9', icon: 'bi-flag' },
+                'family': { color: '#a29bfe', icon: 'bi-people' },
+                'betrayal': { color: '#d63031', icon: 'bi-dash-circle' },
+                'redemption': { color: '#00b894', icon: 'bi-arrow-clockwise' }
+            }
+        };
+
+        // ==================== APPLICATION STATE ====================
+        const AppState = {
+            currentSection: 'search-section',
+            currentBook: null,
+            currentChapter: 0,
+            currentChapters: [],
+            savedBooks: JSON.parse(localStorage.getItem('novelNook_savedBooks')) || {},
+            readingProgress: JSON.parse(localStorage.getItem('novelNook_progress')) || {},
+            readingStats: JSON.parse(localStorage.getItem('novelNook_stats')) || {
+                totalBooks: 0,
+                totalHours: 0,
+                totalWords: 0,
+                readingSessions: [],
+                achievements: {},
+                streak: {
+                    current: 0,
+                    longest: 0,
+                    lastDate: null
+                },
+                speedHistory: []
+            },
+            darkMode: localStorage.getItem('novelNook_darkMode') === 'true',
+            isOnline: navigator.onLine,
+            readingChart: null,
+            currentQuiz: null,
+            characterMap: null
+        };
+
+        // ==================== DOM ELEMENTS ====================
+        const elements = {
+            // Sections
+            sections: document.querySelectorAll('.section'),
+            
+            // Navigation
+            navItems: document.querySelectorAll('.nav-item'),
+            
+            // Search
+            searchInput: document.getElementById('searchInput'),
+            searchButton: document.getElementById('searchButton'),
+            searchResults: document.getElementById('searchResults'),
+            searchLoading: document.getElementById('searchLoading'),
+            searchEmpty: document.getElementById('searchEmpty'),
+            
+            // Streak
+            streakDisplay: document.getElementById('streakDisplay'),
+            streakCount: document.getElementById('streakCount'),
+            streakDays: document.getElementById('streakDays'),
+            streakFire: document.getElementById('streakFire'),
+            
+            // Quote Battle
+            quoteBattle: document.getElementById('quoteBattle'),
+            quoteText: document.getElementById('quoteText'),
+            loveQuote: document.getElementById('loveQuote'),
+            shareQuote: document.getElementById('shareQuote'),
+            voteCount: document.getElementById('voteCount'),
+            
+            // Library
+            libraryBooks: document.getElementById('libraryBooks'),
+            libraryEmpty: document.getElementById('libraryEmpty'),
+            
+            // Reading
+            readingTitle: document.getElementById('readingTitle'),
+            readingAuthor: document.getElementById('readingAuthor'),
+            readingContent: document.getElementById('readingContent'),
+            readingLoading: document.getElementById('readingLoading'),
+            progressPercent: document.getElementById('progressPercent'),
+            progressBar: document.getElementById('progressBar'),
+            readingTime: document.getElementById('readingTime'),
+            wordCount: document.getElementById('wordCount'),
+            closeReading: document.getElementById('closeReading'),
+            saveBookmark: document.getElementById('saveBookmark'),
+            backToLibrary: document.getElementById('backToLibrary'),
+            
+            // Character Map
+            characterMap: document.getElementById('characterMap'),
+            
+            // Thematic Analysis
+            thematicAnalysis: document.getElementById('thematicAnalysis'),
+            themeTags: document.getElementById('themeTags'),
+            
+            // Speed Analytics
+            speedAnalytics: document.getElementById('speedAnalytics'),
+            currentSpeed: document.getElementById('currentSpeed'),
+            avgSpeed: document.getElementById('avgSpeed'),
+            speedChange: document.getElementById('speedChange'),
+            speedProgress: document.getElementById('speedProgress'),
+            
+            // Quiz
+            quizContainer: document.getElementById('quizContainer'),
+            quizQuestion: document.getElementById('quizQuestion'),
+            quizOptions: document.getElementById('quizOptions'),
+            
+            // Stats Dashboard
+            totalBooks: document.getElementById('totalBooks'),
+            totalHours: document.getElementById('totalHours'),
+            totalWords: document.getElementById('totalWords'),
+            readingLevel: document.getElementById('readingLevel'),
+            achievementsGrid: document.getElementById('achievementsGrid'),
+            readingChart: document.getElementById('readingChart'),
+            
+            // Settings
+            darkModeToggle: document.getElementById('darkModeToggle'),
+            
+            // Toast
+            toast: document.getElementById('toast')
+        };
+
+        // ==================== INITIALIZATION ====================
+        function initApp() {
+            // Apply dark mode if enabled
+            if (AppState.darkMode) {
+                document.body.classList.add('dark-mode');
+                elements.darkModeToggle.innerHTML = '<i class="bi bi-sun"></i>';
+            }
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Initialize charts
+            initCharts();
+            
+            // Update streak display
+            updateStreakDisplay();
+            
+            // Update achievements
+            updateAchievements();
+            
+            // Update stats dashboard
+            updateStatsDashboard();
+            
+            // Load default books
+            loadDefaultBooks();
+            
+            // Update library
+            updateLibrary();
+            
+            // Show welcome message
+            showToast('Welcome to NovelNook! Your reading journey starts here.', 'info');
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        function setupEventListeners() {
+            // Navigation
+            elements.navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const sectionId = item.getAttribute('data-section');
+                    switchSection(sectionId);
+                    updateNavigation(item);
+                });
+            });
+            
+            // Search
+            elements.searchButton.addEventListener('click', handleSearch);
+            elements.searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') handleSearch();
+            });
+            
+            // Quote Battle
+            elements.loveQuote.addEventListener('click', () => {
+                showToast('Quote added to your favorites!', 'success');
+                elements.loveQuote.innerHTML = '<i class="bi bi-heart-fill"></i> Loved!';
+                elements.loveQuote.disabled = true;
+            });
+            
+            elements.shareQuote.addEventListener('click', () => {
+                if (navigator.share) {
+                    navigator.share({
+                        title: 'Amazing Quote from NovelNook',
+                        text: elements.quoteText.textContent,
+                        url: window.location.href
+                    });
+                } else {
+                    navigator.clipboard.writeText(elements.quoteText.textContent);
+                    showToast('Quote copied to clipboard!', 'info');
+                }
+            });
+            
+            // Reading controls
+            elements.closeReading.addEventListener('click', () => switchSection('search-section'));
+            elements.backToLibrary.addEventListener('click', () => switchSection('library-section'));
+            elements.saveBookmark.addEventListener('click', saveBookmark);
+            
+            // Dark mode toggle
+            elements.darkModeToggle.addEventListener('click', toggleDarkMode);
+            
+            // Reading progress tracking
+            let lastScrollTime = Date.now();
+            elements.readingContent.addEventListener('scroll', () => {
+                const now = Date.now();
+                if (now - lastScrollTime > 1000) { // Update every second
+                    updateReadingProgress();
+                    updateSpeedAnalytics();
+                    lastScrollTime = now;
+                }
+            });
+            
+            // Network status
+            window.addEventListener('online', () => {
+                AppState.isOnline = true;
+                showToast('You are back online', 'success');
+            });
+            
+            window.addEventListener('offline', () => {
+                AppState.isOnline = false;
+                showToast('You are offline. Some features may be limited.', 'warning');
+            });
+            
+            // Daily streak check
+            checkDailyStreak();
+        }
+
+        // ==================== NAVIGATION ====================
+        function switchSection(sectionId) {
+            elements.sections.forEach(section => section.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            AppState.currentSection = sectionId;
+            
+            // Update specific section content
+            if (sectionId === 'stats-section') {
+                updateStatsDashboard();
+            }
+        }
+
+        function updateNavigation(activeItem) {
+            elements.navItems.forEach(item => item.classList.remove('active'));
+            activeItem.classList.add('active');
+        }
+
+        // ==================== DARK MODE ====================
+        function toggleDarkMode() {
+            AppState.darkMode = !AppState.darkMode;
+            
+            if (AppState.darkMode) {
+                document.body.classList.add('dark-mode');
+                elements.darkModeToggle.innerHTML = '<i class="bi bi-sun"></i>';
+            } else {
+                document.body.classList.remove('dark-mode');
+                elements.darkModeToggle.innerHTML = '<i class="bi bi-moon"></i>';
+            }
+            
+            localStorage.setItem('novelNook_darkMode', AppState.darkMode);
+        }
+
+        // ==================== STREAK SYSTEM ====================
+        function checkDailyStreak() {
+            const today = new Date().toDateString();
+            const lastDate = AppState.readingStats.streak.lastDate;
+            
+            if (!lastDate) {
+                AppState.readingStats.streak.lastDate = today;
+                saveReadingStats();
+                return;
+            }
+            
+            const last = new Date(lastDate);
+            const now = new Date();
+            const diffDays = Math.floor((now - last) / (1000 * 60 * 60 * 24));
+            
+            if (diffDays === 0) {
+                // Already read today
+                return;
+            } else if (diffDays === 1) {
+                // Consecutive day
+                AppState.readingStats.streak.current++;
+                AppState.readingStats.streak.lastDate = today;
+                
+                if (AppState.readingStats.streak.current > AppState.readingStats.streak.longest) {
+                    AppState.readingStats.streak.longest = AppState.readingStats.streak.current;
+                }
+                
+                // Check for marathon achievement
+                if (AppState.readingStats.streak.current >= 7) {
+                    unlockAchievement('marathon');
+                }
+            } else if (diffDays > 1) {
+                // Streak broken
+                AppState.readingStats.streak.current = 1;
+                AppState.readingStats.streak.lastDate = today;
+            }
+            
+            saveReadingStats();
+            updateStreakDisplay();
+        }
+
+        function updateStreakDisplay() {
+            const streak = AppState.readingStats.streak.current;
+            elements.streakCount.textContent = streak;
+            elements.streakDays.textContent = `${streak} day${streak !== 1 ? 's' : ''} in a row`;
+            
+            // Animate fire for streaks >= 3
+            if (streak >= 3) {
+                elements.streakFire.style.display = 'block';
+                elements.streakDisplay.style.background = 'linear-gradient(135deg, var(--primary-color), var(--warning-color))';
+            } else {
+                elements.streakFire.style.display = 'none';
+                elements.streakDisplay.style.background = 'linear-gradient(135deg, var(--primary-color), var(--secondary-color))';
+            }
+        }
+
+        function recordReadingSession(minutes, words) {
+            const today = new Date().toDateString();
+            AppState.readingStats.totalHours += minutes / 60;
+            AppState.readingStats.totalWords += words;
+            
+            // Add to reading sessions
+            AppState.readingStats.readingSessions.push({
+                date: today,
+                minutes: minutes,
+                words: words,
+                book: AppState.currentBook?.title || 'Unknown'
+            });
+            
+            // Keep only last 30 sessions
+            if (AppState.readingStats.readingSessions.length > 30) {
+                AppState.readingStats.readingSessions.shift();
+            }
+            
+            saveReadingStats();
+            updateStatsDashboard();
+        }
+
+        // ==================== ACHIEVEMENT SYSTEM ====================
+        function updateAchievements() {
+            elements.achievementsGrid.innerHTML = '';
+            
+            CONFIG.ACHIEVEMENTS.forEach(achievement => {
+                const isUnlocked = AppState.readingStats.achievements[achievement.id] || false;
+                const progress = calculateAchievementProgress(achievement.id);
+                
+                const achievementCard = document.createElement('div');
+                achievementCard.className = `achievement-card ${isUnlocked ? 'unlocked' : 'locked'}`;
+                achievementCard.innerHTML = `
+                    <i class="bi ${achievement.icon} achievement-icon"></i>
+                    <div class="achievement-title">${achievement.title}</div>
+                    <div class="achievement-desc">${achievement.desc}</div>
+                    ${!isUnlocked ? `<div style="margin-top:8px; font-size:0.7rem; color:var(--text-muted);">Progress: ${progress}%</div>` : ''}
+                `;
+                
+                achievementCard.addEventListener('click', () => {
+                    if (isUnlocked) {
+                        showToast(`Achievement Unlocked: ${achievement.title}!`, 'success');
+                    }
+                });
+                
+                elements.achievementsGrid.appendChild(achievementCard);
+            });
+        }
+
+        function calculateAchievementProgress(achievementId) {
+            const achievement = CONFIG.ACHIEVEMENTS.find(a => a.id === achievementId);
+            if (!achievement) return 0;
+            
+            switch (achievementId) {
+                case 'first_book':
+                case 'bookworm':
+                    return Math.min(100, (Object.keys(AppState.savedBooks).length / achievement.threshold) * 100);
+                case 'marathon':
+                    return Math.min(100, (AppState.readingStats.streak.current / achievement.threshold) * 100);
+                case 'speed_demon':
+                    const avgSpeed = calculateAverageSpeed();
+                    return Math.min(100, (avgSpeed / achievement.threshold) * 100);
+                case 'explorer':
+                    // Simplified genre count
+                    return 30; // Placeholder
+                case 'night_owl':
+                    return 0; // Placeholder
+                case 'quote_master':
+                    // Count bookmarks from all books
+                    let bookmarkCount = 0;
+                    Object.values(AppState.readingProgress).forEach(progress => {
+                        if (progress.bookmarks) bookmarkCount += progress.bookmarks.length;
+                    });
+                    return Math.min(100, (bookmarkCount / achievement.threshold) * 100);
+                case 'perfectionist':
+                    // Count books completed 100%
+                    let completedCount = 0;
+                    Object.values(AppState.readingProgress).forEach(progress => {
+                        if (progress.percent >= 100) completedCount++;
+                    });
+                    return Math.min(100, (completedCount / achievement.threshold) * 100);
+                default:
+                    return 0;
+            }
+        }
+
+        function unlockAchievement(achievementId) {
+            if (!AppState.readingStats.achievements[achievementId]) {
+                AppState.readingStats.achievements[achievementId] = true;
+                saveReadingStats();
+                updateAchievements();
+                
+                const achievement = CONFIG.ACHIEVEMENTS.find(a => a.id === achievementId);
+                if (achievement) {
+                    showToast(`🎉 Achievement Unlocked: ${achievement.title}!`, 'success');
+                }
+                
+                // Check for first book achievement
+                if (achievementId === 'first_book' && Object.keys(AppState.savedBooks).length >= 1) {
+                    unlockAchievement('bookworm');
+                }
+            }
+        }
+
+        // ==================== STATS DASHBOARD ====================
+        function initCharts() {
+            const ctx = elements.readingChart.getContext('2d');
+            AppState.readingChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Reading Time (minutes)',
+                        data: [30, 45, 25, 60, 40, 55, 35],
+                        borderColor: 'rgb(108, 92, 231)',
+                        backgroundColor: 'rgba(108, 92, 231, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: AppState.darkMode ? '#f8f9fa' : '#333333'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: AppState.darkMode ? '#aaaaaa' : '#666666'
+                            },
+                            grid: {
+                                color: AppState.darkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: AppState.darkMode ? '#aaaaaa' : '#666666'
+                            },
+                            grid: {
+                                color: AppState.darkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateStatsDashboard() {
+            // Update basic stats
+            elements.totalBooks.textContent = Object.keys(AppState.savedBooks).length;
+            elements.totalHours.textContent = Math.round(AppState.readingStats.totalHours * 10) / 10;
+            elements.totalWords.textContent = formatNumber(AppState.readingStats.totalWords);
+            
+            // Calculate reading level (simplified)
+            const level = Math.floor(AppState.readingStats.totalHours / 10) + 1;
+            elements.readingLevel.textContent = level;
+            
+            // Update chart with actual data
+            if (AppState.readingChart) {
+                const last7Days = getLast7DaysReading();
+                AppState.readingChart.data.labels = last7Days.labels;
+                AppState.readingChart.data.datasets[0].data = last7Days.data;
+                AppState.readingChart.update();
+            }
+            
+            // Check achievements
+            if (Object.keys(AppState.savedBooks).length >= 1) {
+                unlockAchievement('first_book');
+            }
+            if (Object.keys(AppState.savedBooks).length >= 5) {
+                unlockAchievement('bookworm');
+            }
+        }
+
+        function getLast7DaysReading() {
+            const labels = [];
+            const data = [];
+            const today = new Date();
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toLocaleDateString('en-US', { weekday: 'short' });
+                labels.push(dateStr);
+                
+                // Find reading sessions for this date
+                const sessions = AppState.readingStats.readingSessions.filter(session => {
+                    const sessionDate = new Date(session.date);
+                    return sessionDate.toDateString() === date.toDateString();
+                });
+                
+                const totalMinutes = sessions.reduce((sum, session) => sum + session.minutes, 0);
+                data.push(totalMinutes);
+            }
+            
+            return { labels, data };
+        }
+
+        // ==================== CHARACTER RELATIONSHIP MAP ====================
+        function generateCharacterMap(bookTitle) {
+            elements.characterMap.innerHTML = '';
+            
+            // Sample character data for different books
+            const characterData = {
+                'Pride and Prejudice': [
+                    { name: 'Elizabeth', x: 50, y: 50, connections: ['Darcy', 'Jane', 'Lydia'] },
+                    { name: 'Darcy', x: 70, y: 30, connections: ['Elizabeth', 'Wickham'] },
+                    { name: 'Jane', x: 30, y: 30, connections: ['Elizabeth', 'Bingley'] },
+                    { name: 'Bingley', x: 50, y: 10, connections: ['Jane', 'Darcy'] },
+                    { name: 'Lydia', x: 30, y: 70, connections: ['Elizabeth', 'Wickham'] },
+                    { name: 'Wickham', x: 70, y: 70, connections: ['Darcy', 'Lydia'] }
+                ],
+                'Frankenstein': [
+                    { name: 'Victor', x: 50, y: 50, connections: ['Creature', 'Elizabeth', 'Henry'] },
+                    { name: 'Creature', x: 70, y: 30, connections: ['Victor'] },
+                    { name: 'Elizabeth', x: 30, y: 30, connections: ['Victor'] },
+                    { name: 'Henry', x: 50, y: 70, connections: ['Victor'] }
+                ],
+                'Dracula': [
+                    { name: 'Dracula', x: 50, y: 50, connections: ['Jonathan', 'Mina', 'Van Helsing'] },
+                    { name: 'Jonathan', x: 30, y: 30, connections: ['Dracula', 'Mina'] },
+                    { name: 'Mina', x: 70, y: 30, connections: ['Dracula', 'Jonathan'] },
+                    { name: 'Van Helsing', x: 50, y: 70, connections: ['Dracula'] }
+                ]
+            };
+            
+            const characters = characterData[bookTitle] || characterData['Pride and Prejudice'];
+            
+            // Draw connections first (so they're behind nodes)
+            characters.forEach(char => {
+                char.connections.forEach(connName => {
+                    const target = characters.find(c => c.name === connName);
+                    if (target) {
+                        drawConnection(char, target);
+                    }
+                });
+            });
+            
+            // Draw character nodes
+            characters.forEach(char => {
+                createCharacterNode(char);
+            });
+        }
+
+        function drawConnection(char1, char2) {
+            const line = document.createElement('div');
+            line.className = 'character-line';
+            
+            const x1 = char1.x;
+            const y1 = char1.y;
+            const x2 = char2.x;
+            const y2 = char2.y;
+            
+            const length = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+            const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+            
+            line.style.width = `${length}%`;
+            line.style.left = `${x1}%`;
+            line.style.top = `${y1}%`;
+            line.style.transform = `rotate(${angle}deg)`;
+            
+            elements.characterMap.appendChild(line);
+        }
+
+        function createCharacterNode(char) {
+            const node = document.createElement('div');
+            node.className = 'character-node';
+            node.style.left = `${char.x}%`;
+            node.style.top = `${char.y}%`;
+            node.textContent = char.name.charAt(0);
+            node.title = char.name;
+            
+            node.addEventListener('mouseenter', (e) => {
+                showCharacterTooltip(e, char);
+            });
+            
+            node.addEventListener('mouseleave', () => {
+                hideCharacterTooltip();
+            });
+            
+            elements.characterMap.appendChild(node);
+        }
+
+        function showCharacterTooltip(event, char) {
+            const tooltip = document.createElement('div');
+            tooltip.className = 'character-tooltip';
+            tooltip.innerHTML = `
+                <strong>${char.name}</strong><br>
+                Connections: ${char.connections.join(', ')}
+            `;
+            tooltip.style.left = `${event.clientX + 10}px`;
+            tooltip.style.top = `${event.clientY + 10}px`;
+            tooltip.id = 'characterTooltip';
+            
+            document.body.appendChild(tooltip);
+        }
+
+        function hideCharacterTooltip() {
+            const tooltip = document.getElementById('characterTooltip');
+            if (tooltip) {
+                tooltip.remove();
+            }
+        }
+
+        // ==================== THEMATIC ANALYSIS ====================
+        function analyzeThemes(text) {
+            elements.themeTags.innerHTML = '';
+            
+            // Simple keyword-based theme detection
+            const themeKeywords = {
+                'love': ['love', 'heart', 'romance', 'affection', 'darling'],
+                'death': ['death', 'die', 'dead', 'grave', 'mourn'],
+                'power': ['power', 'control', 'rule', 'authority', 'dominate'],
+                'justice': ['justice', 'fair', 'right', 'law', 'judge'],
+                'freedom': ['free', 'freedom', 'liberty', 'escape', 'release'],
+                'family': ['family', 'mother', 'father', 'sister', 'brother'],
+                'betrayal': ['betray', 'treason', 'deceive', 'lie', 'cheat'],
+                'redemption': ['redeem', 'forgive', 'repent', 'atonement', 'save']
+            };
+            
+            const textLower = text.toLowerCase();
+            const foundThemes = [];
+            
+            Object.entries(themeKeywords).forEach(([theme, keywords]) => {
+                keywords.forEach(keyword => {
+                    if (textLower.includes(keyword) && !foundThemes.includes(theme)) {
+                        foundThemes.push(theme);
+                    }
+                });
+            });
+            
+            // Display found themes
+            foundThemes.slice(0, 6).forEach(theme => {
+                const themeConfig = CONFIG.THEMES[theme];
+                if (themeConfig) {
+                    const tag = document.createElement('span');
+                    tag.className = 'theme-tag';
+                    tag.innerHTML = `<i class="bi ${themeConfig.icon}"></i> ${theme.charAt(0).toUpperCase() + theme.slice(1)}`;
+                    tag.style.backgroundColor = `${themeConfig.color}20`;
+                    tag.style.color = themeConfig.color;
+                    elements.themeTags.appendChild(tag);
+                }
+            });
+            
+            if (foundThemes.length === 0) {
+                elements.themeTags.innerHTML = '<div style="color: var(--text-muted); font-style: italic;">No strong themes detected in this chapter</div>';
+            }
+        }
+
+        // ==================== READING SPEED ANALYTICS ====================
+        let readingStartTime = null;
+        let wordsReadThisSession = 0;
+
+        function updateSpeedAnalytics() {
+            if (!AppState.currentBook || !readingStartTime) return;
+            
+            const currentTime = Date.now();
+            const timeElapsed = (currentTime - readingStartTime) / 1000 / 60; // in minutes
+            const currentSpeed = Math.round(wordsReadThisSession / timeElapsed) || 250;
+            
+            // Update display
+            elements.currentSpeed.textContent = currentSpeed;
+            
+            // Calculate average speed
+            const avgSpeed = calculateAverageSpeed();
+            elements.avgSpeed.textContent = avgSpeed;
+            
+            // Calculate percentage change
+            const speedChange = Math.round(((currentSpeed - avgSpeed) / avgSpeed) * 100);
+            elements.speedChange.textContent = `${speedChange >= 0 ? '+' : ''}${speedChange}%`;
+            elements.speedChange.style.color = speedChange >= 0 ? 'var(--success-color)' : 'var(--danger-color)';
+            
+            // Update progress bar (compared to average 250 WPM)
+            const progressPercent = Math.min(100, (currentSpeed / 250) * 100);
+            elements.speedProgress.style.width = `${progressPercent}%`;
+            
+            // Store speed data
+            AppState.readingStats.speedHistory.push({
+                timestamp: currentTime,
+                speed: currentSpeed,
+                book: AppState.currentBook.title
+            });
+            
+            // Keep only last 50 readings
+            if (AppState.readingStats.speedHistory.length > 50) {
+                AppState.readingStats.speedHistory.shift();
+            }
+            
+            // Check for speed demon achievement
+            if (currentSpeed >= 300) {
+                unlockAchievement('speed_demon');
+            }
+        }
+
+        function calculateAverageSpeed() {
+            if (AppState.readingStats.speedHistory.length === 0) return 250;
+            
+            const totalSpeed = AppState.readingStats.speedHistory.reduce((sum, reading) => sum + reading.speed, 0);
+            return Math.round(totalSpeed / AppState.readingStats.speedHistory.length);
+        }
+
+        // ==================== MEMORY QUIZZES ====================
+        function generateQuiz(bookTitle) {
+            // Sample quizzes for different books
+            const quizzes = {
+                'Pride and Prejudice': [
+                    {
+                        question: "What was the name of Elizabeth's sister who married Mr. Collins?",
+                        options: ["Jane", "Lydia", "Charlotte", "Mary"],
+                        correct: 2
+                    },
+                    {
+                        question: "Which estate does Mr. Darcy own?",
+                        options: ["Netherfield", "Pemberley", "Longbourn", "Rosings"],
+                        correct: 1
+                    }
+                ],
+                'Frankenstein': [
+                    {
+                        question: "Where does Victor create the Creature?",
+                        options: ["Geneva", "Ingolstadt", "London", "Paris"],
+                        correct: 1
+                    }
+                ],
+                'Dracula': [
+                    {
+                        question: "What is Dracula's native country?",
+                        options: ["Romania", "Hungary", "Transylvania", "Bulgaria"],
+                        correct: 2
+                    }
+                ]
+            };
+            
+            const bookQuizzes = quizzes[bookTitle] || quizzes['Pride and Prejudice'];
+            const randomQuiz = bookQuizzes[Math.floor(Math.random() * bookQuizzes.length)];
+            
+            AppState.currentQuiz = randomQuiz;
+            
+            // Display quiz
+            elements.quizQuestion.textContent = randomQuiz.question;
+            elements.quizOptions.innerHTML = '';
+            
+            randomQuiz.options.forEach((option, index) => {
+                const optionEl = document.createElement('div');
+                optionEl.className = 'quiz-option';
+                optionEl.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+                optionEl.dataset.index = index;
+                
+                optionEl.addEventListener('click', () => checkQuizAnswer(index));
+                elements.quizOptions.appendChild(optionEl);
+            });
+        }
+
+        function checkQuizAnswer(selectedIndex) {
+            const options = elements.quizOptions.querySelectorAll('.quiz-option');
+            
+            options.forEach((option, index) => {
+                option.classList.remove('correct', 'wrong');
+                if (index === AppState.currentQuiz.correct) {
+                    option.classList.add('correct');
+                } else if (index === selectedIndex) {
+                    option.classList.add('wrong');
+                }
+                option.style.pointerEvents = 'none';
+            });
+            
+            if (selectedIndex === AppState.currentQuiz.correct) {
+                showToast('🎉 Correct! Well remembered!', 'success');
+            } else {
+                showToast('Try again next time!', 'info');
+            }
+        }
+
+        // ==================== SEARCH FUNCTIONS ====================
+        async function loadDefaultBooks() {
+            try {
+                elements.searchLoading.style.display = 'block';
+                elements.searchEmpty.style.display = 'none';
+                
+                const books = await Promise.all(
+                    CONFIG.DEFAULT_BOOKS.map(book => fetchBookDetails(book.id))
+                );
+                
+                const validBooks = books.filter(book => book !== null);
+                renderSearchResults(validBooks);
+                
+            } catch (error) {
+                console.error('Error loading default books:', error);
+                showToast('Failed to load books. Please check your connection.', 'error');
+            } finally {
+                elements.searchLoading.style.display = 'none';
+            }
+        }
+
+        async function handleSearch() {
+            const query = elements.searchInput.value.trim();
+            
+            if (!query) {
+                loadDefaultBooks();
+                return;
+            }
+            
+            try {
+                elements.searchLoading.style.display = 'block';
+                elements.searchResults.innerHTML = '';
+                elements.searchEmpty.style.display = 'none';
+                
+                const response = await fetch(`${CONFIG.GUTENDEX_API}?search=${encodeURIComponent(query)}&languages=en`);
+                const data = await response.json();
+                
+                if (data.results && data.results.length > 0) {
+                    const books = data.results.map(book => ({
+                        id: book.id,
+                        title: book.title,
+                        author: book.authors?.[0]?.name || 'Unknown Author',
+                        cover: book.formats['image/jpeg'] || null,
+                        downloadCount: book.download_count
+                    }));
+                    
+                    renderSearchResults(books);
+                } else {
+                    showNoResults();
+                }
+                
+            } catch (error) {
+                console.error('Search error:', error);
+                showToast('Search failed. Please try again.', 'error');
+                showNoResults();
+            } finally {
+                elements.searchLoading.style.display = 'none';
+            }
+        }
+
+        async function fetchBookDetails(bookId) {
+            try {
+                const response = await fetch(`${CONFIG.GUTENDEX_API}/${bookId}`);
+                const data = await response.json();
+                
+                return {
+                    id: data.id,
+                    title: data.title,
+                    author: data.authors?.[0]?.name || 'Unknown Author',
+                    cover: data.formats['image/jpeg'] || null,
+                    downloadCount: data.download_count
+                };
+            } catch (error) {
+                console.error('Error fetching book details:', error);
+                return null;
+            }
+        }
+
+        function renderSearchResults(books) {
+            elements.searchResults.innerHTML = '';
+            
+            if (books.length === 0) {
+                showNoResults();
+                return;
+            }
+            
+            books.forEach(book => {
+                const isSaved = AppState.savedBooks[book.id];
+                const coverUrl = book.cover || `https://covers.openlibrary.org/b/id/${book.id}-M.jpg`;
+                
+                const bookCard = document.createElement('div');
+                bookCard.className = 'book-card';
+                bookCard.innerHTML = `
+                    <div class="book-cover-container">
+                        <img src="${coverUrl}" alt="${book.title}" class="book-cover" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\"bi bi-book\"></i>';">
+                        ${book.downloadCount ? 
+                            `<div style="position:absolute;bottom:5px;right:5px;background:rgba(0,0,0,0.7);color:white;padding:2px 6px;border-radius:10px;font-size:0.7rem;">
+                                <i class="bi bi-download"></i> ${formatNumber(book.downloadCount)}
+                            </div>` : ''
+                        }
+                    </div>
+                    <div class="book-info">
+                        <div class="book-title" title="${book.title}">${book.title}</div>
+                        <div class="book-author" title="${book.author}">${book.author}</div>
+                        <div class="book-actions">
+                            <button class="action-btn read-btn" data-id="${book.id}">
+                                <i class="bi bi-book"></i> Read
+                            </button>
+                            <button class="action-btn save-btn ${isSaved ? 'saved' : ''}" 
+                                    data-id="${book.id}" 
+                                    data-title="${book.title}" 
+                                    data-author="${book.author}"
+                                    data-cover="${coverUrl}">
+                                <i class="bi ${isSaved ? 'bi-bookmark-check' : 'bi-bookmark'}"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                elements.searchResults.appendChild(bookCard);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.read-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const bookId = e.target.closest('.read-btn').getAttribute('data-id');
+                    const book = books.find(b => b.id == bookId);
+                    if (book) openBookForReading(book);
+                });
+            });
+            
+            document.querySelectorAll('.save-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const bookId = btn.getAttribute('data-id');
+                    const title = btn.getAttribute('data-title');
+                    const author = btn.getAttribute('data-author');
+                    const cover = btn.getAttribute('data-cover');
+                    
+                    if (AppState.savedBooks[bookId]) {
+                        removeBookFromLibrary(bookId);
+                        btn.classList.remove('saved');
+                        btn.innerHTML = '<i class="bi bi-bookmark"></i>';
+                        showToast('Book removed from library', 'info');
+                    } else {
+                        saveBookToLibrary(bookId, title, author, cover);
+                        btn.classList.add('saved');
+                        btn.innerHTML = '<i class="bi bi-bookmark-check"></i>';
+                        showToast('Book saved to library', 'success');
+                    }
+                });
+            });
+            
+            elements.searchEmpty.style.display = 'none';
+        }
+
+        function showNoResults() {
+            elements.searchResults.innerHTML = `
+                <div style="grid-column:1/-1; text-align:center; padding:40px 20px;">
+                    <i class="bi bi-search" style="font-size:3rem; color:#ccc;"></i>
+                    <h4 style="margin-top:15px;">No results found</h4>
+                    <p>Try a different search term</p>
+                </div>
+            `;
+        }
+
+// Sync reading progress when online
+function syncReadingProgress() {
+    if ('serviceWorker' in navigator && 'SyncManager' in window) {
+        navigator.serviceWorker.ready.then(registration => {
+            return registration.sync.register('sync-progress');
+        }).catch(err => {
+            console.log('Background sync failed:', err);
+        });
+    }
+}
+
+// Call this when saving progress
+function saveProgressWithSync(progress) {
+    // Save locally first
+    localStorage.setItem('novelNook_progress', JSON.stringify(progress));
+    
+    // Queue for background sync
+    syncReadingProgress();
+}
+
+// Request permission for periodic background sync
+if ('periodicSync' in navigator && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.ready.then(registration => {
+        registration.periodicSync.register('update-library', {
+            minInterval: 24 * 60 * 60 * 1000 // 24 hours
+        }).then(() => {
+            console.log('Periodic sync registered');
+        });
+    });
+}
+        // ==================== READING FUNCTIONS ====================
+        async function openBookForReading(book) {
+            // Update UI
+            elements.readingTitle.textContent = book.title;
+            elements.readingAuthor.textContent = `by ${book.author}`;
+            elements.readingLoading.style.display = 'block';
+            elements.readingContent.innerHTML = '';
+            
+            // Reset reading session tracking
+            readingStartTime = Date.now();
+            wordsReadThisSession = 0;
+            
+            // Set current book
+            AppState.currentBook = book;
+            AppState.currentChapter = 0;
+            
+            // Switch to reading section
+            switchSection('reading-section');
+            updateNavigation(document.querySelector('[data-section="reading-section"]'));
+            
+            try {
+                // Fetch book content
+                const content = await fetchBookContent(book.id);
+                AppState.currentChapters = processBookContent(content, book.title);
+                
+                if (AppState.currentChapters.length === 0) {
+                    throw new Error('No chapters found');
+                }
+                
+                // Display first chapter
+                displayChapter(0);
+                
+                // Generate character map
+                generateCharacterMap(book.title);
+                
+                // Generate quiz
+                generateQuiz(book.title);
+                
+                // Update reading stats
+                updateReadingProgress();
+                
+                // Restore progress if exists
+                if (AppState.readingProgress[book.id]) {
+                    const progress = AppState.readingProgress[book.id];
+                    AppState.currentChapter = progress.chapter || 0;
+                    displayChapter(AppState.currentChapter);
+                    
+                    if (progress.position) {
+                        setTimeout(() => {
+                            elements.readingContent.scrollTop = progress.position;
+                        }, 100);
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Error loading book:', error);
+                elements.readingContent.innerHTML = `
+                    <div style="text-align:center; padding:40px 20px;">
+                        <i class="bi bi-exclamation-triangle" style="font-size:3rem; color:#ff6b6b;"></i>
+                        <h4 style="margin-top:15px;">Failed to load book content</h4>
+                        <p>${error.message}</p>
+                        <button class="btn btn-primary mt-3" onclick="loadDefaultBooks(); switchSection('search-section');">
+                            <i class="bi bi-arrow-left"></i> Back to Search
+                        </button>
+                    </div>
+                `;
+            } finally {
+                elements.readingLoading.style.display = 'none';
+            }
+        }
+
+        async function fetchBookContent(bookId) {
+            // Try multiple Gutenberg URLs
+            const urls = [
+                `https://www.gutenberg.org/cache/epub/${bookId}/pg${bookId}.txt`,
+                `https://www.gutenberg.org/ebooks/${bookId}.txt.utf-8`,
+                `https://www.gutenberg.org/files/${bookId}/${bookId}-0.txt`
+            ];
+            
+            for (const url of urls) {
+                try {
+                    const response = await fetch(url);
+                    if (response.ok) {
+                        const text = await response.text();
+                        if (text.length > 1000) {
+                            return text;
+                        }
+                    }
+                } catch (error) {
+                    continue;
+                }
+            }
+            
+            // Fallback: Return sample content
+            return getSampleContent(bookId);
+        }
+
+        function getSampleContent(bookId) {
+            // Sample content for demonstration
+            return `CHAPTER I
+
+It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.
+
+However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters.
+
+"My dear Mr. Bennet," said his lady to him one day, "have you heard that Netherfield Park is let at last?"
+
+Mr. Bennet replied that he had not.
+
+"But it is," returned she; "for Mrs. Long has just been here, and she told me all about it."
+
+Mr. Bennet made no answer.
+
+"Do you not want to know who has taken it?" cried his wife impatiently.
+
+"YOU want to tell me, and I have no objection to hearing it."
+
+This was invitation enough.
+
+CHAPTER II
+
+Mr. Bennet was among the earliest of those who waited on Mr. Bingley. He had always intended to visit him, though to the last always assuring his wife that he should not go; and till the evening after the visit was paid she had no knowledge of it. It was then disclosed in the following manner. Observing his second daughter employed in trimming a hat, he suddenly addressed her with:
+
+"I hope Mr. Bingley will like it, Lizzy."
+
+"We are not in a way to know WHAT Mr. Bingley likes," said her mother resentfully, "since we are not to visit."
+
+"But you forget, mamma," said Elizabeth, "that we shall meet him at the assemblies, and that Mrs. Long promised to introduce him."
+
+"I do not believe Mrs. Long will do any such thing. She has two nieces of her own. She is a selfish, hypocritical woman, and I have no opinion of her."
+
+"No more have I," said Mr. Bennet; "and I am glad to find that you do not depend on her serving you."
+
+Mrs. Bennet deigned not to make any reply, but, unable to contain herself, began scolding one of her daughters.
+
+CHAPTER III
+
+Not all that Mrs. Bennet, however, with the assistance of her five daughters, could ask on the subject, was sufficient to draw from her husband any satisfactory description of Mr. Bingley. They attacked him in various ways—with barefaced questions, ingenious suppositions, and distant surmises; but he eluded the skill of them all, and they were at last obliged to accept the second-hand intelligence of their neighbour, Lady Lucas.
+
+Her report was highly favourable. Sir William had been delighted with him. He was quite young, wonderfully handsome, extremely agreeable, and, to crown the whole, he meant to be at the next assembly with a large party. Nothing could be more delightful! To be fond of dancing was a certain step towards falling in love; and very lively hopes of Mr. Bingley's heart were entertained.
+
+"If I can but see one of my daughters happily settled at Netherfield," said Mrs. Bennet to her husband, "and all the others equally well married, I shall have nothing to wish for."
+
+In a few days Mr. Bingley returned Mr. Bennet's visit, and sat about ten minutes with him in his library. He had entertained hopes of being admitted to a sight of the young ladies, of whose beauty he had heard much; but he saw only the father. The ladies were somewhat more fortunate, for they had the advantage of ascertaining from an upper window that he wore a blue coat, and rode a black horse.`;
+        }
+
+        function processBookContent(text, title) {
+            // Clean text
+            let cleaned = text
+                .replace(/\r\n/g, '\n')
+                .replace(/\r/g, '\n')
+                .replace(/\*\*\*.*\*\*\*/g, '')
+                .replace(/Project Gutenberg.*\n/g, '')
+                .replace(/End of (the )?Project Gutenberg.*/g, '')
+                .trim();
+            
+            // Try to split by chapters
+            const chapterPatterns = [
+                /\n\s*CHAPTER\s+[IVXLCDM]+\s*\n/g,
+                /\n\s*Chapter\s+[IVXLCDM]+\s*\n/g,
+                /\n\s*CHAPTER\s+[A-Z]+\s*\n/g,
+                /\n\s*Chapter\s+[A-Z]+\s*\n/g
+            ];
+            
+            let chapters = [];
+            let lastIndex = 0;
+            
+            for (const pattern of chapterPatterns) {
+                const matches = [...cleaned.matchAll(pattern)];
+                if (matches.length >= 2) {
+                    for (let i = 0; i < matches.length; i++) {
+                        const match = matches[i];
+                        const start = match.index;
+                        const end = i < matches.length - 1 ? matches[i + 1].index : cleaned.length;
+                        
+                        if (end - start > 200) {
+                            chapters.push({
+                                title: match[0].trim() || `Chapter ${i + 1}`,
+                                content: cleaned.substring(start, end).trim()
+                            });
+                        }
+                    }
+                    break;
+                }
+            }
+            
+            // If no chapters found, split by large paragraphs
+            if (chapters.length === 0) {
+                const sections = cleaned.split(/\n\s*\n\s*\n/);
+                sections.forEach((section, index) => {
+                    if (section.trim().length > 500) {
+                        chapters.push({
+                            title: `Section ${index + 1}`,
+                            content: section.trim()
+                        });
+                    }
+                });
+            }
+            
+            // If still no chapters, use the whole text
+            if (chapters.length === 0) {
+                chapters.push({
+                    title: title,
+                    content: cleaned.substring(0, 5000)
+                });
+            }
+            
+            return chapters;
+        }
+
+        function displayChapter(chapterIndex) {
+            if (!AppState.currentChapters || chapterIndex < 0 || chapterIndex >= AppState.currentChapters.length) {
+                return;
+            }
+            
+            AppState.currentChapter = chapterIndex;
+            const chapter = AppState.currentChapters[chapterIndex];
+            
+            // Format content
+            const paragraphs = chapter.content
+                .split(/\n\s*\n/)
+                .filter(para => para.trim().length > 0)
+                .map(para => `<p>${escapeHtml(para.trim())}</p>`)
+                .join('');
+            
+            // Update reading content
+            elements.readingContent.innerHTML = `
+                <div class="chapter-title">${escapeHtml(chapter.title)}</div>
+                <div class="chapter-content">${paragraphs}</div>
+            `;
+            
+            // Analyze themes
+            analyzeThemes(chapter.content);
+            
+            // Update word count for speed tracking
+            wordsReadThisSession = chapter.content.split(/\s+/).length;
+            
+            // Update reading stats
+            updateReadingProgress();
+        }
+
+        function updateReadingProgress() {
+            if (!AppState.currentBook || !AppState.currentChapters.length) return;
+            
+            const content = elements.readingContent;
+            const scrollTop = content.scrollTop;
+            const scrollHeight = content.scrollHeight;
+            const clientHeight = content.clientHeight;
+            
+            // Calculate scroll percentage
+            const scrollPercent = Math.round((scrollTop / (scrollHeight - clientHeight)) * 100) || 0;
+            
+            // Update progress display
+            elements.progressPercent.textContent = `${scrollPercent}%`;
+            elements.progressBar.style.width = `${scrollPercent}%`;
+            
+            // Calculate word count and reading time
+            const chapter = AppState.currentChapters[AppState.currentChapter];
+            const words = chapter.content.split(/\s+/).length;
+            const totalWords = AppState.currentChapters.reduce((sum, chap) => 
+                sum + chap.content.split(/\s+/).length, 0);
+            const minutes = Math.ceil(words / CONFIG.WORDS_PER_MINUTE);
+            
+            // Update stats
+            elements.wordCount.textContent = formatNumber(totalWords);
+            elements.readingTime.textContent = `${minutes} min`;
+            
+            // Save progress
+            saveReadingProgress(scrollPercent, scrollTop);
+            
+            // Record reading session when user leaves
+            if (scrollPercent > 10 && !AppState.readingSessionRecorded) {
+                const sessionMinutes = (Date.now() - readingStartTime) / 1000 / 60;
+                if (sessionMinutes > 1) { // Only record sessions longer than 1 minute
+                    recordReadingSession(sessionMinutes, wordsReadThisSession);
+                    AppState.readingSessionRecorded = true;
+                }
+            }
+        }
+
+        function saveReadingProgress(percent, position) {
+            if (!AppState.currentBook) return;
+            
+            AppState.readingProgress[AppState.currentBook.id] = {
+                percent: percent,
+                position: position,
+                chapter: AppState.currentChapter,
+                lastRead: Date.now()
+            };
+            
+            localStorage.setItem('novelNook_progress', JSON.stringify(AppState.readingProgress));
+        }
+
+        // ==================== LIBRARY FUNCTIONS ====================
+        function saveBookToLibrary(bookId, title, author, cover) {
+            AppState.savedBooks[bookId] = {
+                id: bookId,
+                title: title,
+                author: author,
+                cover: cover,
+                addedDate: Date.now(),
+                lastRead: Date.now()
+            };
+            
+            localStorage.setItem('novelNook_savedBooks', JSON.stringify(AppState.savedBooks));
+            updateLibrary();
+            updateStatsDashboard();
+        }
+
+        function removeBookFromLibrary(bookId) {
+            delete AppState.savedBooks[bookId];
+            localStorage.setItem('novelNook_savedBooks', JSON.stringify(AppState.savedBooks));
+            updateLibrary();
+            updateStatsDashboard();
+        }
+
+        function updateLibrary() {
+            const books = Object.values(AppState.savedBooks);
+            
+            if (books.length === 0) {
+                elements.libraryEmpty.style.display = 'block';
+                elements.libraryBooks.innerHTML = '';
+                return;
+            }
+            
+            elements.libraryEmpty.style.display = 'none';
+            elements.libraryBooks.innerHTML = '';
+            
+            // Sort by last read date
+            books.sort((a, b) => (b.lastRead || 0) - (a.lastRead || 0));
+            
+            books.forEach(book => {
+                const progress = AppState.readingProgress[book.id] || { percent: 0 };
+                
+                const bookItem = document.createElement('div');
+                bookItem.className = 'book-card';
+                bookItem.style.marginBottom = '15px';
+                bookItem.innerHTML = `
+                    <div class="book-cover-container">
+                        <img src="${book.cover || '#'}" alt="${book.title}" class="book-cover" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\"bi bi-book\"></i>';">
+                    </div>
+                    <div class="book-info">
+                        <div class="book-title" title="${book.title}">${book.title}</div>
+                        <div class="book-author" title="${book.author}">${book.author}</div>
+                        <div style="margin-top:10px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                <span style="font-size:0.85rem; font-weight:600; color:var(--primary-color);">${progress.percent || 0}%</span>
+                                <span style="font-size:0.75rem; color:var(--text-muted);">Last read ${formatDate(book.lastRead)}</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" style="width: ${progress.percent || 0}%"></div>
+                            </div>
+                        </div>
+                        <div style="margin-top:10px; display:flex; gap:8px;">
+                            <button class="action-btn read-btn" data-id="${book.id}" style="flex:1;">
+                                <i class="bi bi-play-circle"></i> Continue
+                            </button>
+                            <button class="action-btn save-btn saved" data-id="${book.id}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                elements.libraryBooks.appendChild(bookItem);
+            });
+            
+            // Add event listeners
+            elements.libraryBooks.querySelectorAll('.read-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const bookId = e.target.closest('.read-btn').getAttribute('data-id');
+                    const book = AppState.savedBooks[bookId];
+                    if (book) openBookForReading(book);
+                });
+            });
+            
+            elements.libraryBooks.querySelectorAll('.save-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const bookId = e.target.closest('.save-btn').getAttribute('data-id');
+                    if (confirm('Remove this book from your library?')) {
+                        removeBookFromLibrary(bookId);
+                        showToast('Book removed from library', 'info');
+                    }
+                });
+            });
+        }
+
+        // ==================== BOOKMARK FUNCTIONS ====================
+        function saveBookmark() {
+            if (!AppState.currentBook) {
+                showToast('No book is currently open', 'warning');
+                return;
+            }
+            
+            const bookId = AppState.currentBook.id;
+            const chapter = AppState.currentChapter;
+            const position = elements.readingContent.scrollTop;
+            const text = getTextAroundPosition(100);
+            
+            // Create a simple bookmark system
+            if (!AppState.readingProgress[bookId].bookmarks) {
+                AppState.readingProgress[bookId].bookmarks = [];
+            }
+            
+            AppState.readingProgress[bookId].bookmarks.push({
+                id: Date.now(),
+                chapter: chapter,
+                position: position,
+                text: text,
+                date: Date.now(),
+                note: `Bookmark from Chapter ${chapter + 1}`
+            });
+            
+            localStorage.setItem('novelNook_progress', JSON.stringify(AppState.readingProgress));
+            
+            // Check for quote master achievement
+            const totalBookmarks = Object.values(AppState.readingProgress).reduce((sum, progress) => {
+                return sum + (progress.bookmarks ? progress.bookmarks.length : 0);
+            }, 0);
+            
+            if (totalBookmarks >= 10) {
+                unlockAchievement('quote_master');
+            }
+            
+            showToast('Bookmark saved successfully!', 'success');
+        }
+
+        function getTextAroundPosition(chars = 100) {
+            const text = elements.readingContent.textContent || '';
+            const scrollPercent = elements.readingContent.scrollTop / (elements.readingContent.scrollHeight - elements.readingContent.clientHeight);
+            const position = Math.floor(text.length * scrollPercent);
+            
+            const start = Math.max(0, position - chars);
+            const end = Math.min(text.length, position + chars);
+            
+            return text.substring(start, end) + (end < text.length ? '...' : '');
+        }
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function saveReadingStats() {
+            localStorage.setItem('novelNook_stats', JSON.stringify(AppState.readingStats));
+        }
+
+        function showToast(message, type = 'info') {
+            elements.toast.textContent = message;
+            elements.toast.className = `toast show ${type}`;
+            
+            setTimeout(() => {
+                elements.toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(1) + 'M';
+            }
+            if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'K';
+            }
+            return num.toString();
+        }
+
+        function formatDate(timestamp) {
+            if (!timestamp) return 'Never';
+            
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            
+            if (days === 0) return 'Today';
+            if (days === 1) return 'Yesterday';
+            if (days < 7) return `${days} days ago`;
+            if (days < 30) return `${Math.floor(days / 7)} weeks ago`;
+            return date.toLocaleDateString();
+        }
+
+        // ==================== INITIALIZE APP ====================
+        document.addEventListener('DOMContentLoaded', initApp);
+        
+        // ==================== PWA INSTALLATION ====================
+let deferredPrompt;
+let isStandalone = false;
+
+// Check if app is running in standalone mode
+function checkDisplayMode() {
+    isStandalone = window.matchMedia('(display-mode: standalone)').matches || 
+                   window.navigator.standalone ||
+                   document.referrer.includes('android-app://');
+    
+    if (isStandalone) {
+        document.body.classList.add('standalone-mode');
+        console.log('App is running in standalone mode');
+    }
+}
+
+// Initialize PWA features
+function initPWA() {
+    checkDisplayMode();
+    
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js')
+            .then(registration => {
+                console.log('Service Worker registered with scope:', registration.scope);
+                
+                // Check for updates
+                registration.addEventListener('updatefound', () => {
+                    const newWorker = registration.installing;
+                    console.log('Service Worker update found!');
+                    
+                    newWorker.addEventListener('statechange', () => {
+                        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                            showUpdateNotification();
+                        }
+                    });
+                });
+            })
+            .catch(error => {
+                console.error('Service Worker registration failed:', error);
+            });
+        
+        // Listen for controller changes
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            console.log('Service Worker controller changed');
+            location.reload();
+        });
+    }
+    
+    // Listen for app install prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        showInstallPromotion();
+    });
+    
+    // Detect when app is successfully installed
+    window.addEventListener('appinstalled', () => {
+        console.log('App was successfully installed');
+        deferredPrompt = null;
+        hideInstallPromotion();
+        showToast('App installed successfully!', 'success');
+    });
+    
+    // Check for online/offline status
+    updateOnlineStatus();
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+}
+
+// Show install promotion
+function showInstallPromotion() {
+    // Don't show if already installed or in standalone mode
+    if (isStandalone || deferredPrompt === null) return;
+    
+    // Create install button if not exists
+    if (!document.getElementById('installButton')) {
+        const installBtn = document.createElement('button');
+        installBtn.id = 'installButton';
+        installBtn.className = 'install-promotion';
+        installBtn.innerHTML = '<i class="bi bi-download"></i> Install App';
+        installBtn.style.cssText = `
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
+            z-index: 1001;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: slideIn 0.3s ease;
+        `;
+        
+        installBtn.addEventListener('click', installApp);
+        document.body.appendChild(installBtn);
+        
+        // Auto-hide after 10 seconds
+        setTimeout(() => {
+            hideInstallPromotion();
+        }, 10000);
+    }
+}
+
+function hideInstallPromotion() {
+    const installBtn = document.getElementById('installButton');
+    if (installBtn) {
+        installBtn.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => {
+            installBtn.remove();
+        }, 300);
+    }
+}
+
+// Install app
+async function installApp() {
+    if (!deferredPrompt) return;
+    
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    
+    console.log(`User response to install prompt: ${outcome}`);
+    deferredPrompt = null;
+    
+    hideInstallPromotion();
+}
+
+// Show update notification
+function showUpdateNotification() {
+    if (confirm('A new version of NovelNook is available. Reload to update?')) {
+        if (navigator.serviceWorker.controller) {
+            navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' });
+        }
+    }
+}
+
+// Update online status display
+function updateOnlineStatus() {
+    const isOnline = navigator.onLine;
+    AppState.isOnline = isOnline;
+    
+    if (isOnline) {
+        document.body.classList.remove('offline');
+        document.body.classList.add('online');
+        
+        // Sync data when coming back online
+        if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.controller.postMessage({ type: 'SYNC_DATA' });
+        }
+    } else {
+        document.body.classList.remove('online');
+        document.body.classList.add('offline');
+        showToast('You are offline. Some features may be limited.', 'warning');
+    }
+}
+
+// Request notification permission
+async function requestNotificationPermission() {
+    if (!('Notification' in window)) {
+        console.log('This browser does not support notifications');
+        return false;
+    }
+    
+    if (Notification.permission === 'granted') {
+        return true;
+    }
+    
+    if (Notification.permission !== 'denied') {
+        const permission = await Notification.requestPermission();
+        return permission === 'granted';
+    }
+    
+    return false;
+}
+
+// Send notification
+function sendNotification(title, body, data = {}) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') {
+        return;
+    }
+    
+    navigator.serviceWorker.ready.then(registration => {
+        registration.showNotification(title, {
+            body: body,
+            icon: '/icon-192x192.png',
+            badge: '/icon-96x96.png',
+            vibrate: [100, 50, 100],
+            data: data
+        });
+    });
+}
+
+// Add CSS for PWA features
+const pwaStyles = `
+@keyframes slideIn {
+    from { transform: translateX(100px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideOut {
+    from { transform: translateX(0); opacity: 1; }
+    to { transform: translateX(100px); opacity: 0; }
+}
+
+.install-promotion {
+    transition: all 0.3s ease;
+}
+
+.install-promotion:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(108, 92, 231, 0.4);
+}
+
+body.offline::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background-color: var(--danger-color);
+    z-index: 10000;
+    animation: pulse 2s infinite;
+}
+
+body.standalone-mode {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (display-mode: standalone) {
+    .app-header {
+        padding-top: calc(16px + env(safe-area-inset-top));
+    }
+    
+    .bottom-nav {
+        padding-bottom: calc(5px + env(safe-area-inset-bottom));
+    }
+}
+`;
+
+// Inject PWA styles
+const styleSheet = document.createElement('style');
+styleSheet.textContent = pwaStyles;
+document.head.appendChild(styleSheet);
+
+// Initialize PWA on DOM load
+document.addEventListener('DOMContentLoaded', () => {
+    // Call your existing initApp function
+    initApp();
+    
+    // Initialize PWA features
+    initPWA();
+    
+    // Request notification permission on first visit
+    if (!localStorage.getItem('notificationPermissionRequested')) {
+        setTimeout(() => {
+            requestNotificationPermission().then(granted => {
+                if (granted) {
+                    showToast('Notifications enabled! Get reading reminders.', 'success');
+                }
+            });
+            localStorage.setItem('notificationPermissionRequested', 'true');
+        }, 5000);
+    }
+});
+
+// Add beforeunload handler to sync data
+window.addEventListener('beforeunload', () => {
+    // Save any unsaved data
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({
+            type: 'CACHE_DATA',
+            key: 'readingProgress',
+            data: AppState.readingProgress
+        });
+        
+        navigator.serviceWorker.controller.postMessage({
+            type: 'CACHE_DATA',
+            key: 'savedBooks',
+            data: AppState.savedBooks
+        });
+    }
+});
+    </script>
+</body>
+</html>
